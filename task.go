@@ -1,6 +1,10 @@
 package main
 
-import "time"
+import (
+	"fmt"
+
+	todo "github.com/1set/todotxt"
+)
 
 type Status string
 
@@ -10,11 +14,12 @@ const (
 	DONE  Status = "done"
 )
 
-type Task struct {
-	Name     string
-	Status   Status
-	Due      time.Time
-	Category string
-	TagID    int
-	Priority string 
+type TaskWrapper struct {
+	Task todo.Task
+	Status  Status
+	TagID   int
+}
+
+func task_string(task TaskWrapper) {
+	fmt.Printf("|    %s    |", task.Task.Priority)		
 }

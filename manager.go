@@ -3,18 +3,20 @@ package main
 import (
 	// "fmt"
 	// "io"
-	"bufio"
-	"fmt"
+	// "bufio"
+	// "fmt"
 	"math/rand/v2"
 	"os"
 	"path/filepath"
-	"strings"
+	// "strings"
+
+	todo "github.com/1set/todotxt"
 )
 
-var USED_TAGS map[int]bool
+var USED_TAGS = make(map[int]bool)
 
-func create_from_file(filename string) []Task {
-	var tasks []Task
+func create_from_file(filename string) []TaskWrapper {
+	wrapper_list := []TaskWrapper{}
 	home, err := os.UserHomeDir()
 	if err != nil {
 		panic(err)
@@ -25,31 +27,32 @@ func create_from_file(filename string) []Task {
 		panic(err)
 	}
 	defer f.Close()
-	reader := bufio.NewScanner(f)
-	for reader.Scan() {
-		parse_line(reader.Text())
+	tasklist, err := todo.LoadFromFile(f)
+	if err != nil {
+		panic(err)
 	}
-	return tasks
+
+	for _, task := range tasklist {
+		wrapper := TaskWrapper{TagID: get_unused_tagID()}
+		if task.Completed {
+			wrapper.Status = DONE
+		} else {
+			wrapper.Status = TODO
+		}
+		wrapper_list = append(wrapper_list, wrapper)
+		task_string(wrapper)
+	}
+
+	return wrapper_list
 }
 
-func parse_line(task string) Task {
-	words := strings.Fields(task)
-	obj := Task{}
-
-	for i, word := range words {
-		// check if the first word marks as complete
-		fmt.Println(word)
-
-	}
-	return Task{}
-}
-
-func get_unused_tagID() {
+func get_unused_tagID() int {
 
 	num := rand.IntN(500)
 	for USED_TAGS[num] {
 		num = rand.IntN(500)
 	}
 	USED_TAGS[num] = true
+	return num
 
 }
